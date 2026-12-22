@@ -1,6 +1,6 @@
 import random
 import time
-from typing import Optional, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from ovos_config import Configuration
@@ -235,6 +235,10 @@ _whisper_lang = {
     "jw": "javanese",
     "su": "sundanese",
 }
+
+# Loaded by the `opm.stt.config` entry point. Empty because the languages and
+# models depend on the server behind the URL, so there are no presets to offer.
+OVOSHTTPServerSTTConfig: Dict[str, List[Dict[str, Any]]] = {}
 
 if __name__ == "__main__":
 
