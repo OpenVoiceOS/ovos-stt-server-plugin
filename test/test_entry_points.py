@@ -1,15 +1,9 @@
 # Licensed under the Apache License, Version 2.0
 """Every declared entry point must load the object it names.
 
-`ovos-stt-plugin-server.config` named `OVOSHTTPServerSTTConfig`, which this
-package did not define. The metadata carries a name whether or not the
-attribute exists, so nothing caught it: `opm.stt.config` was empty in practice,
-and `get_stt_module_configs("ovos-stt-plugin-server")` raised
-`AttributeError: 'NoneType' object has no attribute 'items'`, because OPM calls
-`.items()` on whatever the entry point loads.
-
-These rows read the installed distribution's own metadata rather than a list
-written here, so an entry point added later is covered the day it is added.
+Package metadata carries an entry point whether or not its target exists, and
+OPM only logs an error when the target is missing. These tests read the
+installed distribution's metadata, so they cover each entry point it declares.
 """
 import importlib.metadata as md
 
@@ -72,6 +66,6 @@ def test_opm_lists_the_config_group():
 
 
 def test_opm_can_read_this_plugin_s_configs():
-    """The call that raised. It must answer a mapping, empty or not."""
+    """The plugin offers no presets, so OPM must answer an empty mapping."""
     from ovos_plugin_manager.stt import get_stt_module_configs
     assert get_stt_module_configs("ovos-stt-plugin-server") == {}
