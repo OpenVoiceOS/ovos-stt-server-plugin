@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5a7](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/tree/0.1.5a7) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/compare/0.1.5a6...0.1.5a7)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#57](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/pull/57) ([andlo](https://github.com/andlo))
+
 ## [0.1.5a6](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/tree/0.1.5a6) (2026-10-11)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/compare/0.1.5a5...0.1.5a6)
