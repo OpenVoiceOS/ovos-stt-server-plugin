@@ -1,132 +1,86 @@
-## Description
+# OVOS STT server plugin
 
-OpenVoiceOS companion plugin for [OpenVoiceOS STT Server](https://github.com/OpenVoiceOS/ovos-stt-http-server)
+<!-- agent-hint
+covers: what the plugin does, install, the mycroft.conf block, the key table, a Python example
+source: ovos_stt_plugin_server/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
+
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin sends recorded speech to a speech-to-text server over HTTP and gets the text back.
+The server runs the speech engine, for example [ovos-stt-http-server](https://github.com/OpenVoiceOS/ovos-stt-http-server).
+The default OpenVoiceOS configuration selects this plugin.
+
+**With no server URL in the configuration, the plugin sends your audio to public community servers.**
+Set `urls` to [your own server](docs/self-hosting.md) to choose where the audio goes.
+
+The package also has an [audio language detection](docs/language-detection.md) plugin.
 
 ## Install
 
 ```bash
-pip install ovos-stt-plugin-server
+uv pip install --prerelease=allow ovos-stt-plugin-server
 ```
+
+Use `--prerelease=allow`, because these pages describe the prerelease.
+The stable release 0.1.3 requires `ovos-plugin-manager` below 3.0.
+It also imports `speech_recognition` without a dependency on it ([issue 45](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/issues/45)).
+
+Install the package in the environment that runs OpenVoiceOS, then restart OpenVoiceOS.
+The package name is `ovos-stt-plugin-server`, and the repository name is `ovos-stt-server-plugin`.
 
 ## Configuration
 
 ```json
+{
   "stt": {
     "module": "ovos-stt-plugin-server",
     "ovos-stt-plugin-server": {
-      "urls": ["https://0.0.0.0:8080/stt"],
-      "verify_ssl": true
-    },
- }
-```
-
-for audio language detection
-
-```json
-  "listener": {
-    "audio_transformers": {
-        "ovos-audio-lang-server-plugin": {
-          "urls": ["https://0.0.0.0:8080/lang_detect"],
-          "verify_ssl": true
-        }
+      "urls": ["http://localhost:8080/stt"]
     }
   }
+}
 ```
 
-### Security warning
+| Key | Default | Effect |
+|---|---|---|
+| `urls` | none | A server URL, or a list of URLs that the plugin tries in order. |
+| `url` | none | Same use as `urls`. When this key is present, the plugin ignores `urls`. |
+| `verify_ssl` | `true` | `false` stops the check of the TLS certificate. Use it only on a test system. |
+| `user_agent` | the `requests` user agent | The `User-Agent` header of each request. |
+| `timeout` | `5` | The `requests` timeout in seconds, for each server. |
+| `lang` | the global `lang` | The language of a call that gives no language. |
 
-Please note that while you can set `verify_ssl` to `false` to disable SSL
-verification, this is not recommended and should only be used for testing
-purposes. Consider using a private CA or certificates signed using
-[Let's Encrypt](https://letsencrypt.org/) instead.
+[Configuration](docs/configuration.md) explains server selection and what happens when a server fails.
 
-## Self-hosting (recommended)
+## Example
 
-Run your own server. It keeps your audio on your own hardware, it does not
-depend on somebody else's uptime, and you choose the model.
+This code needs a server on port 8080 and a WAV file with the name `command.wav`.
 
-```bash
-pip install ovos-stt-http-server ovos-stt-plugin-onnx-asr[cpu]
-ovos-stt-server --engine ovos-stt-plugin-onnx-asr
+```python
+from ovos_plugin_manager.utils.audio import AudioFile
+from ovos_stt_plugin_server import OVOSHTTPServerSTT
+
+stt = OVOSHTTPServerSTT({"urls": ["http://localhost:8080/stt"]})
+with AudioFile("command.wav") as source:
+    audio = source.read()
+print(stt.execute(audio, language="en-US"))
 ```
 
-[ovos-stt-plugin-onnx-asr](https://github.com/OpenVoiceOS/ovos-stt-plugin-onnx-asr)
-is the recommended engine: it runs ONNX models on CPU, ships a best-model-per-language
-registry covering ~90 languages, and loads a model per request language, so one
-server can serve all of them.
+It prints the text that the server sends.
+It prints `None` when every server fails.
 
-The `[cpu]` extra installs the CPU ONNX runtime. If the box has a supported
-GPU, install `[gpu]` instead of `[cpu]`, not in addition: pip does not remove
-the CPU runtime when you add the GPU one, and a venv with both installed is
-not a configuration we test.
+## Documentation
 
-Point the plugin at it:
+| Page | What you get there |
+|---|---|
+| [Configuration](docs/configuration.md) | All keys, server selection, public servers, failures and TLS. |
+| [Audio language detection](docs/language-detection.md) | How to enable the second plugin and what it returns. |
+| [Run your own server](docs/self-hosting.md) | Server commands, a Vosk example and the HTTP calls that a server must answer. |
+| [Use from Python](docs/python.md) | Entry points, classes and methods. |
+| [OVOS technical manual: STT server](https://openvoiceos.github.io/beta-technical-manual/stt-server/) | The server and this plugin in the full OpenVoiceOS system. |
 
-```json
-  "stt": {
-    "module": "ovos-stt-plugin-server",
-    "ovos-stt-plugin-server": {
-      "urls": ["https://your-server.example/stt"]
-    }
-  }
-```
+## License
 
-The server runs one engine at a time, and you choose the engine with
-`--engine`. This example serves Italian with the
-[Vosk engine](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk):
-
-```bash
-pip install ovos-stt-http-server ovos-stt-plugin-vosk
-ovos-stt-server --engine ovos-stt-plugin-vosk
-```
-
-```json
-  "stt": {
-    "module": "ovos-stt-plugin-server",
-    "ovos-stt-plugin-server": {
-      "urls": ["http://0.0.0.0:8080/stt"]
-    },
-    "ovos-stt-plugin-vosk": {
-      "lang": "it-IT",
-      "model": "https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip"
-    }
-  }
-```
-
-In this example the server and the listener run on the same machine, so one
-`mycroft.conf` carries the whole block: the server reads the
-`ovos-stt-plugin-vosk` section, and the listener reads the
-`ovos-stt-plugin-server` section. If you move the server to another machine,
-that machine keeps the `ovos-stt-plugin-vosk` section, and the listener keeps
-only the `ovos-stt-plugin-server` section.
-
-When the server is down, the listener can use a local STT plugin as a
-fallback. Set `fallback_module` and give that plugin its own config:
-
-```json
-  "stt": {
-    "module": "ovos-stt-plugin-server",
-    "fallback_module": "ovos-stt-plugin-vosk",
-    "ovos-stt-plugin-server": {
-      "urls": ["https://your-server.example/stt"]
-    },
-    "ovos-stt-plugin-vosk": {
-      "model": "https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip"
-    }
-  }
-```
-
-## Public servers
-
-If you set no `urls`, the plugin falls back to public servers.
-
-> **These are a community courtesy, not a service.** They exist so you can try
-> OVOS without setting anything up first. They are provided on a best-effort
-> basis with **no guarantees** of uptime, latency, accuracy, privacy, or
-> continued existence, and they can change or disappear without notice. They
-> are meant for demos, evaluation and onboarding — **not for production, and
-> not for anything you would not want a third party to receive**. Audio you
-> send is processed on hardware you do not control.
->
-> For anything beyond trying it out, [self-host](#self-hosting-recommended).
-
+[Apache 2.0](LICENSE)
