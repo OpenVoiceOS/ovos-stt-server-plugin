@@ -57,6 +57,7 @@ The package name is `ovos-stt-plugin-server`, and the repository name is `ovos-s
 ## Example
 
 This code needs a server on port 8080 and a WAV file with the name `command.wav`.
+With `ovos-stt-http-server`, use a file of 16000 Hz and 16 bits, because [the plugin does not send the sample rate](docs/self-hosting.md#what-a-server-must-answer).
 
 ```python
 from ovos_plugin_manager.utils.audio import AudioFile

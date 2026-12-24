@@ -77,7 +77,7 @@ When every server fails, `execute` returns `None`.
 
 To have a second server ready, put more than one URL in `urls`.
 
-`fallback_module` of the `stt` section does not cover a failure of this plugin's servers.
+`fallback_module` of the `stt` section does not cover a failure of this plugin's servers ([issue #61](https://github.com/OpenVoiceOS/ovos-stt-server-plugin/issues/61)).
 `ovos-dinkum-listener` starts the fallback engine when the primary engine raises an error or returns an empty list.
 When every server fails, this plugin does not raise, and its `transcribe` method returns a list with one empty entry.
 The listener then finds no text and sends `recognizer_loop:speech.recognition.unknown`.

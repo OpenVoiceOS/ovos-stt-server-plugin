@@ -35,6 +35,9 @@ To build the engine that `mycroft.conf` selects, use `OVOSSTTFactory.create()` f
 `audio` is an `AudioData` object from `ovos_plugin_manager.utils.audio`.
 With `lang="auto"`, `transcribe` detects the language first.
 
+This code needs a server on port 8080 and a WAV file with the name `command.wav`.
+With `ovos-stt-http-server`, use a file of 16000 Hz and 16 bits, because [the plugin does not send the sample rate](self-hosting.md#what-a-server-must-answer).
+
 ```python
 from ovos_plugin_manager.utils.audio import AudioFile
 from ovos_stt_plugin_server import OVOSHTTPServerSTT
