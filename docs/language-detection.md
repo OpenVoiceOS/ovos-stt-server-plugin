@@ -31,11 +31,11 @@ The listener release decides which section turns the transformer on.
 
 | `ovos-dinkum-listener` | Section that enables the transformer |
 |---|---|
-| 0.11 prereleases | `audio_transformers` |
-| 0.5.0, the stable release | `listener.audio_transformers` |
+| 0.8.2a2 and later | `audio_transformers` |
+| before 0.8.2a2, which includes the stable release 0.5.0 | `listener.audio_transformers` |
 
 The plugin reads its keys from the top-level `audio_transformers` section with each of these releases.
-With release 0.5.0, use this block:
+With a release before 0.8.2a2, use this block:
 
 ```json
 {

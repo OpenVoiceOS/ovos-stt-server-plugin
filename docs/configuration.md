@@ -43,8 +43,13 @@ This block uses two servers of your own and gives each one 10 seconds.
 
 The plugin sends the language of the call to the server.
 A call with no language uses `lang` from this section, then `lang` from the `stt` section, then the global `lang`.
-`ovos-dinkum-listener` gives a language with each call, so `lang` in this section does not change the listener.
+This order applies when a program builds the engine with `OVOSSTTFactory`.
 The plugin has no list of languages: the server and its engine decide which languages work.
+
+`ovos-dinkum-listener` gives a language with each call, so set the global `lang` for the listener.
+In this section and in the `stt` section, do not set a `lang` that differs from the global `lang`.
+A different value in the `stt` section stops the listener at startup.
+A different value in this section stops this plugin from loading as the fallback ([ovos-dinkum-listener issue 293](https://github.com/OpenVoiceOS/ovos-dinkum-listener/issues/293)).
 
 The audio language detector has its own keys in a different section.
 See [Audio language detection](language-detection.md).
