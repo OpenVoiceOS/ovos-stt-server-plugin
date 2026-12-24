@@ -73,6 +73,7 @@ The server reads `ovos-stt-plugin-vosk`, and the listener reads `ovos-stt-plugin
 The listener sends the global `lang` with each request, and the Vosk engine selects the model of that language.
 For this reason, the global `lang` must be Italian.
 With two machines, each machine keeps only its own section, and the listener keeps the global `lang`.
+On the listener, replace `localhost` in `urls` with the address of the server.
 
 ## What a server must answer
 
